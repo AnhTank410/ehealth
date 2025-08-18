@@ -17,12 +17,12 @@ public class EmployessController {
     @PostMapping
     public ApiResponse<EmployessResponse> createEmploy(@RequestBody EmployessRequest request) {
         return ApiResponse.<EmployessResponse>builder()
-                .data(employessService.employessMap(employessService.createEmployess(request))).build();
+                .data(employessService.createEmployess(request)).build();
     }
     @PutMapping("/{id}")
     public ApiResponse<EmployessResponse> updateEmployess(@PathVariable Long id, @RequestBody EmployessRequest request) {
         return ApiResponse.<EmployessResponse>builder()
-                .data(employessService.employessMap(employessService.updateEmployess(id,request))).build();
+                .data(employessService.updateEmployess(id,request)).build();
     }
     @GetMapping("/users/{id}")
     public ApiResponse<EmployessResponse> getEmployessbyUsers(@PathVariable Long id) {

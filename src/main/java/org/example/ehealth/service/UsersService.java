@@ -40,7 +40,8 @@ public class UsersService {
         user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
         Roles roles = rolesRepository.findByName(userRequest.getRole());
         user.setRoles(roles);
-        return userRepository.save(user);
+        userRepository.save(user);
+        return user;
     };
 
     public Users updateUsers(Long id, UserRequest userRequest)  {
@@ -51,8 +52,7 @@ public class UsersService {
         if(userRequest.getUsername()!=null) user.setPhone(userRequest.getPhone());
         if(userRequest.getUsername()!=null) user.setEmail(userRequest.getEmail());
         if(userRequest.getUsername()!=null) user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
-        user = userRepository.save(user);
-        return user;
+        return userRepository.save(user);
     }
 
     public TokenResponse loginUser(UserRequest userRequest) {

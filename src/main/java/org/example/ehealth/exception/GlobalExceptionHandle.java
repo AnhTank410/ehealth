@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 @Slf4j
 public class GlobalExceptionHandle {
     @ExceptionHandler(value = Exception.class)
-    ResponseEntity<ApiResponse> handleException() {
+    ResponseEntity<ApiResponse> handleException(Exception ex) {
+        log.error("Unexpected error: ", ex);
         ApiResponse apiResponse = new ApiResponse();
         apiResponse.setCode(ErrorCode.UNCATEGORIZED_EXCEPTION.getCode());
         apiResponse.setMessage(ErrorCode.UNCATEGORIZED_EXCEPTION.getMessage());

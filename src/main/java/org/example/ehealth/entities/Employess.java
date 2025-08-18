@@ -18,7 +18,7 @@ public class Employess extends BaseEntity {
     private String name;
     private String address;
 
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL,orphanRemoval = true)
     @JoinColumn(name = "users_id")
     private Users users;
 

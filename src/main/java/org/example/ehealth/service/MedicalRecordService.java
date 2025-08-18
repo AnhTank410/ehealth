@@ -43,10 +43,9 @@ public class MedicalRecordService {
         return medicelRecordMapper.toMedicalRecordResponse(medicalRecord);
     }
     public List<MedicalRecordResponse> getMedicalRecordsByPatient(Long patientId) {
-        List<MedicalRecordResponse> result = medicalRecordRepository.findAllByPatient_Id(patientId)
+        return medicalRecordRepository.findAllByPatient_Id(patientId)
                 .stream()
                 .map(medicelRecordMapper::toMedicalRecordResponse).collect(Collectors.toList());
-        return result;
     }
     public MedicalRecordResponse createMedicalRecord(MedicalRecordRequest medicalRecordRequest) {
         MedicalRecord medicalRecord = medicelRecordMapper.toMedicalRecord(medicalRecordRequest);

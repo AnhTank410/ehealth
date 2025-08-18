@@ -23,7 +23,6 @@ public class Users extends BaseEntity {
     @ManyToOne
     @JoinColumn( name = "roles_id")
     private Roles roles;
-    private String status;
 
     @OneToOne(mappedBy = "users", cascade = CascadeType.ALL)
     @JsonIgnore

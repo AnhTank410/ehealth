@@ -38,7 +38,6 @@ public class AuthenticationService {
                 .claim("userId", user.getId())
                 .claim("email", user.getEmail())
                 .expirationTime(new Date(System.currentTimeMillis()+1000*60*30))
-                //.jwtID(UUID.randomUUID().toString())
                 .claim("scope",builderScope(user))
                 .build();
         Payload payload=new Payload(claimsSet.toJSONObject());

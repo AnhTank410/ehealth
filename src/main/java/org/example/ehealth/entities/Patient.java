@@ -19,7 +19,7 @@ public class Patient extends BaseEntity{
     private String gender;
     private int age;
     private String address;
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "users_id")
     private Users users;
 }

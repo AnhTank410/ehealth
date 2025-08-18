@@ -4,10 +4,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.ehealth.dto.request.PatientRequest;
 import org.example.ehealth.dto.response.PatientResponse;
 import org.example.ehealth.entities.Patient;
+import org.example.ehealth.entities.Roles;
 import org.example.ehealth.entities.Users;
+import org.example.ehealth.exception.AppException;
+import org.example.ehealth.exception.ErrorCode;
 import org.example.ehealth.mapper.PatientMapper;
+import org.example.ehealth.mapper.UserMapper;
 import org.example.ehealth.reponsitory.PatientReponsitory;
+import org.example.ehealth.reponsitory.RolesRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
@@ -20,19 +26,26 @@ public class PatientService {
     @Autowired
     private PatientReponsitory patientReponsitory;
     @Autowired
-    private UsersService usersService;
-    @Autowired
     private PatientMapper patientMapper;
+    @Autowired
+    private UserMapper userMapper;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @Autowired
+    private RolesRepository rolesRepository;
 
 
-    public PatientResponse createPatient(PatientRequest request) throws ParseException {
-            Users users = usersService.creatUsers(request.getUser());
-            Patient patient = patientMapper.toPatient(request);
-            patient.setUsers(users);
-            users.setPatient(patient);
+    public PatientResponse createPatient(PatientRequest request)  {
+        Users users =userMapper.toUsers(request.getUser());
+        users.setPassword(passwordEncoder.encode(request.getUser().getPassword()));
+        Roles roles = rolesRepository.findByName(request.getUser().getRole());
+        users.setRoles(roles);
+        Patient patient = patientMapper.toPatient(request);
+        patient.setUsers(users);
+        users.setPatient(patient);
 
-            patientReponsitory.save(patient);
-            return patientMapper.toPatientResponse(patient);
+        patientReponsitory.save(patient);
+        return patientMapper.toPatientResponse(patient);
     }
     public PatientResponse getPatient(Long id) {
         Patient patient = patientReponsitory.findByUsers_Id(id);
@@ -44,8 +57,14 @@ public class PatientService {
                 .collect(Collectors.toList());
     }
     public PatientResponse updatePatient(Long id,PatientRequest patientRequest){
-        Patient patient = patientReponsitory.findByUsers_Id(id);
-        usersService.updateUsers(id, patientRequest.getUser());
+        Patient patient = patientReponsitory.findById(id).orElseThrow(
+                ()-> new AppException(ErrorCode.USER_NOT_FOUND)
+        );
+        Users users = patient.getUsers();
+        if(patientRequest.getUser().getUsername()!=null) users.setUsername(patientRequest.getUser().getUsername());
+        if(patientRequest.getUser().getUsername()!=null) users.setPhone(patientRequest.getUser().getPhone());
+        if(patientRequest.getUser().getUsername()!=null) users.setEmail(patientRequest.getUser().getEmail());
+        if(patientRequest.getUser().getUsername()!=null) users.setPassword(passwordEncoder.encode(patientRequest.getUser().getPassword()));
         if(patientRequest.getName()!=null){
             patient.setName(patientRequest.getName());
         }
@@ -62,6 +81,10 @@ public class PatientService {
         return patientMapper.toPatientResponse(patient);
     }
     public void deletePatient(Long id) {
-        usersService.deleteUser(id);
+        if(patientReponsitory.existsById(id)){
+            patientReponsitory.deleteById(id);
+        }else {
+            throw new AppException(ErrorCode.USER_NOT_FOUND);
+        }
     }
 }
